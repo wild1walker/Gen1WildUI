@@ -73,6 +73,29 @@
 -- exactly and leave no band above a head to put an arrow in.
 
 return function(mod)
+
+  -- ------- the matte behind true-colour art
+  --
+  -- `PaletteFX.markTrueColor` blits a rectangle RAW so a coloured icon keeps
+  -- its own colours instead of being read as four shades.  Raw means raw: the
+  -- white page under it stays white when everything around it goes black,
+  -- which is the white box behind every icon on a dark screen.
+  --
+  -- So the rectangle is painted with what the theme will make of it BEFORE
+  -- the art goes in.  Only ever inside a rectangle about to be marked -- a
+  -- dark rectangle anywhere else is shade-3 pixels, which the theme maps to
+  -- the page's ink and puts a hole in the page.
+  --
+  -- Under LIGHT the colour is white, which is what this drew before the theme
+  -- existed, so a build with no theme in it is unchanged.
+  local function matte(x, y, w, h)
+    local theme = type(mod.theme) == "function" and mod.theme() or nil
+    local colour = theme and type(theme.matte) == "function"
+      and theme.matte() or nil
+    if type(colour) ~= "table" then return end
+    love.graphics.setColor(colour[1] / 255, colour[2] / 255, colour[3] / 255, 1)
+    love.graphics.rectangle("fill", x, y, w, h)
+  end
   local Boxes = require("src.pokemon.Boxes")
   local Font = require("src.render.Font")
   local Menu = require("src.ui.Menu")
@@ -408,7 +431,7 @@ return function(mod)
       else
         local info = scanPath(path)
         hit = info.colour
-          and { w = info.h > ICON and ICON or info.w,
+          and { w = info.w > ICON and ICON or info.w,
                 h = info.h > ICON and ICON or info.h }
           or false
       end
@@ -1499,12 +1522,15 @@ return function(mod)
 
   function Screen:drawIcon(mon, x, y, selected)
     if not mon then return end
+    -- full-colour art must sit out the shade remap, or the pass repaints it
+    -- off its red channel and an orange POKeMON comes out white.  Sitting the
+    -- pass out means sitting the THEME out too, so the page under the art is
+    -- painted first -- see matte above.
+    local rect = fullColourRect(self.game, mon)
+    if rect then matte(x, y, rect.w, rect.h) end
     love.graphics.setColor(1, 1, 1, 1)
     pcall(PartyMenu.drawIcon, self.game, mon, x, y, false, 0,
           selected and self:animAlt() or false)
-    -- full-colour art must sit out the shade remap, or the pass repaints it
-    -- off its red channel and an orange POKeMON comes out white
-    local rect = fullColourRect(self.game, mon)
     if rect then
       pcall(function()
         require("src.render.PaletteFX").markTrueColor(x, y, rect.w, rect.h)
