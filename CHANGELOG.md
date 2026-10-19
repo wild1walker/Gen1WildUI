@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.44.0
+
+Gen1Arena 0.38.0.
+
+- **Every backdrop fills the screen, like the route's.** The backdrops end in
+  a flat band of colour, the strip the message box covers on the cart, and
+  the side bars stopped at it: on a 4:3 screen the bottom quarter of each side
+  bar was black beside the message box, and with no box up the field showed
+  the band as a flat slab. Only the route backdrop, drawn without a band,
+  filled the screen. The band is now filled when the picture loads, with the
+  ground just above it mirrored downward, so every scene runs to the bottom of
+  the screen. With **CLEAR BOXES** turned up, that ground now shows through the
+  message box where the flat band used to.
+- Nothing changes on FireRed, LeafGreen and Emerald, where the bundle has
+  always carried BACKDROPS' GBA half. The standalone Gen1Arena zip did not
+  (0.37.0 and 0.37.1) and is fixed in 0.38.0.
+
 ## 1.43.1
 
 Gen1Arena 0.37.1.
