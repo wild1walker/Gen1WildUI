@@ -305,6 +305,10 @@ local data = {
       FISHGROUP_SHORE = { old = { { chance = 128, species = "MAGIKARP", level = 10 } },
                           good = {}, super = {} },
     },
+    -- the beasts, which the engine reads off the cartridge now rather than
+    -- keeping a table of its own (Roamers.roster raises without this)
+    roamMons = { { species = "RAIKOU", level = 40 },
+                 { species = "ENTEI", level = 40 } },
     trees = { ROUTE_29 = "TREEMON_SET_TOWN" },
     rocks = {},
     treeSets = {

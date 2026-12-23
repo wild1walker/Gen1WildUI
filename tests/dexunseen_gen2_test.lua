@@ -85,8 +85,12 @@ ok(dexSrc:find("self:playCry(row.species)", 1, true) ~= nil,
 -- ---- the five places a name gets out
 
 -- 1. the list's own token for a row it will not name
-ok(dexSrc:find('self:text("-----", 1, ty)', 1, true) ~= nil,
-   "the cart prints five dashes for an unseen row in the LIST")
+-- The dashes are the cartridge's own string now, read out of the ROM text by
+-- name rather than spelled in the engine.
+ok(dexSrc:find('"Pokedex_PlaceDefaultStringIfNotSeen.NameNotSeen"', 1, true) ~= nil,
+   "the engine names the cart's own not-seen string")
+ok(dexSrc:find("self:text(self:rom(NAME_NOT_SEEN), 1, ty)", 1, true) ~= nil,
+   "the cart prints its five dashes for an unseen row in the LIST")
 ok(src:find('self.UNSEEN = "-----"', 1, true) ~= nil,
    "and the entry masks with the same five, so the two screens agree")
 
@@ -113,7 +117,7 @@ ok(src:find("screen.printEntry = function() end", 1, true) ~= nil,
    "which is why PRNT is stood down whole rather than masked")
 
 -- and the AREA header, which is the screen the player came for
-ok(dexSrc:find("self:drawAreaHeader(Strings(NEST_TITLE, self:monName(row.species)))",
+ok(dexSrc:find("self:drawAreaHeader(self:monName(row.species) .. self:rom(NEST_TITLE))",
                1, true) ~= nil,
    "the AREA header names the species through monName as well")
 

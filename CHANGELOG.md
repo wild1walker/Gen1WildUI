@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.44.1
+
+Gen1Arena 0.38.1.
+
+- **No more dark bars down the sides of a 3D battle.** With a voxel mod
+  drawing the battle and the game's own **BATTLE BG** on `WORLD`, everything
+  outside the middle of the screen was darkened, the HP boxes included. That
+  dimming is meant for the overworld around a flat battle, and is now lifted
+  whenever a 3D battle is on screen. A flat battle on `WORLD` keeps it, and
+  your setting is not changed.
+- Three Gold, Silver and Crystal test suites follow the engine's move to
+  reading its words and flags off the cartridge. Nothing they cover changed.
+
 ## 1.44.0
 
 Gen1Arena 0.38.0.
