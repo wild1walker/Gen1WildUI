@@ -132,6 +132,17 @@ chunk(mod, rootScreenId)
 
 -- ---- and a real Gold START menu to press A on
 
+-- The menu asks for its two ENGINE flags by name, and the numbers behind the
+-- names come off the cartridge at boot.  Any two will do here: what is under
+-- test is a row the flags have nothing to do with.  An engine from before the
+-- change has no such module, and needs nothing.
+do
+  local bound, EngineFlags = pcall(require, "src.core.gen2.EngineFlags")
+  if bound and type(EngineFlags) == "table" and EngineFlags.bind then
+    EngineFlags.bind({ "ENGINE_POKEGEAR", "ENGINE_POKEDEX" })
+  end
+end
+
 local StartMenu = require("src.ui.gen2.StartMenu")
 
 local function goldMenu()
@@ -142,6 +153,10 @@ local function goldMenu()
   local fellThrough = {}
   local game = {
     stack = stack,
+    -- the cart's rows take their words from the cartridge now, and a missing
+    -- one is an error; the MODS row is the port's own and is spelled there
+    data = { text = setmetatable({}, {
+      __index = function(_, label) return tostring(label) end }) },
     -- what puts a MODS row on the menu at all (StartMenu:availability)
     modStatus = { available = { { id = "something" } } },
     save = {
