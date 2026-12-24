@@ -129,6 +129,9 @@ local function labelForValue(row, value)
 end
 
 local function stepValue(row, value, dir)
+  -- A switch whose row was never registered: the feature behind it stood down
+  -- on this game, and either half can be the one drawing it.  It stays put.
+  if type(row) ~= "table" then return value end
   if row.type == "toggle" then return not value end
   if row.type == "choice" then
     local choices = row.choices or {}

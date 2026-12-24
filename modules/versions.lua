@@ -4,13 +4,13 @@
 return {
   ["Gen1Arena"] = "0.38.1",
   ["Gen1BattleUI"] = "1.8.2",
-  ["Gen1BillsBox"] = "1.14.0",
+  ["Gen1BillsBox"] = "1.14.1",
   ["Gen1Dex"] = "1.12.0",
   ["Gen1Elevator"] = "maintained",
   ["Gen1ItemInfo"] = "maintained",
   ["Gen1MenuManager"] = "0.5.0",
   ["Gen1ModMenu"] = "0.9.0",
-  ["Gen1ModernBag"] = "1.14.0",
-  ["Gen1Party"] = "1.9.1",
+  ["Gen1ModernBag"] = "1.14.1",
+  ["Gen1Party"] = "1.9.2",
   ["WidescreenBattleIntro"] = "maintained",
 }

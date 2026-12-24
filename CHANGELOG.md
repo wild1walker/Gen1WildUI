@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.44.2
+
+Gen1ModernBag 1.14.1, Gen1BillsBox 1.14.1, Gen1Party 1.9.2.
+
+### Fixed on Gold, Silver and Crystal
+
+Newer versions of the game read many of their own words off the cartridge, and
+stop when a mod asks for one the old way. Four places did.
+
+- **Opening an item's menu in the PACK no longer stops the game.** The PIN row
+  had no word on the cartridge.
+- **The POKéMON BOX opens again.** It stopped the game while any box still had
+  its own name.
+- **An egg or a fainted POKéMON no longer costs the party its frame.**
+- A picture that brings its own colours keeps them on the SUMMARY page.
+
+### Fixed everywhere
+
+- **A POKéMON from Gold, Silver or Crystal comes out of the GLOBAL BOX on Red,
+  Blue and Yellow again.** Since game version 0.4.0 every one was refused. None
+  were lost; they stayed in the box.
+- A switch for a feature this game does not have can no longer stop the game.
+
 ## 1.44.1
 
 Gen1Arena 0.38.1.

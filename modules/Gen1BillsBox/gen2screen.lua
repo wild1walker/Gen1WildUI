@@ -450,7 +450,10 @@ return function(mod, globalPane)
 
   local function pageName(screen)
     if not onGlobal(screen) then
-      return Boxes.name(screen.save, screen.boxIndex)
+      -- A box nobody has renamed is "BOX" and its number, and the engine reads
+      -- that word off the cartridge now, so it needs the game's data to find it.
+      return Boxes.name(screen.save, screen.boxIndex,
+                        screen.game and screen.game.data)
     end
     return Strings("GLOBAL %d", screen.globalPage)
   end
@@ -585,7 +588,11 @@ return function(mod, globalPane)
   -- reset from MAXHP, and one entering the party is healed the same way the
   -- withdraw arm heals it.  Both are Boxes' own, called rather than copied.
 
-  local function intoBox(mon) return Boxes.enterBox(mon) end
+  --
+  -- The game's data goes along because the engine reads a move's PP from it.
+  local function intoBox(screen, mon)
+    return Boxes.enterBox(mon, screen.game and screen.game.data)
+  end
 
   local function intoParty(mon)
     if not mon then return mon end
@@ -887,7 +894,7 @@ return function(mod, globalPane)
       -- Aimed at the cell the cursor is on, because a global page keeps its
       -- holes now; an occupied cell falls back to the first free one.
       local aimed = session:cellAt(self.globalPage, self.boxSlot)
-      local index, page, cell = session:put(self.game, intoBox(held.mon), aimed)
+      local index, page, cell = session:put(self.game, intoBox(self, held.mon), aimed)
       if not index then return self:say(session:refusalText(page)) end
       self.globalPage, self.boxSlot = page, cell
       self.held = nil
@@ -926,7 +933,7 @@ return function(mod, globalPane)
         mailInsertSlot(self.save, at)
       else
         sent = boxReplace(self.save, self.boxIndex, self.boxSlot,
-                          intoBox(held.mon))
+                          intoBox(self, held.mon))
       end
       if held.from == "party" then
         local at = partyPut(self, held.row, intoParty(sent))
@@ -935,14 +942,14 @@ return function(mod, globalPane)
         -- held.global never reaches here: a carried shared POKeMON refuses
         -- an occupied cell above, because there is no cell of its own to send
         -- the displaced one back to.
-        boxPut(self.save, held.box, held.cell, intoBox(sent))
+        boxPut(self.save, held.box, held.cell, intoBox(self, sent))
       end
     else
       if pane == "party" then
         local at = partyPut(self, self.partySlot, intoParty(held.mon))
         mailInsertSlot(self.save, at)
       else
-        boxPut(self.save, self.boxIndex, self.boxSlot, intoBox(held.mon))
+        boxPut(self.save, self.boxIndex, self.boxSlot, intoBox(self, held.mon))
       end
     end
     self.held = nil
@@ -983,7 +990,7 @@ return function(mod, globalPane)
         cell = freeCell(self.save, box)
       end
       if cell then
-        boxPut(self.save, box, cell, intoBox(held.mon))
+        boxPut(self.save, box, cell, intoBox(self, held.mon))
         return
       end
     end
@@ -993,7 +1000,7 @@ return function(mod, globalPane)
       if not Boxes.isFull(self.save, index) then
         local cell = freeCell(self.save, index)
         if cell then
-          boxPut(self.save, index, cell, intoBox(held.mon))
+          boxPut(self.save, index, cell, intoBox(self, held.mon))
           return
         end
       end
@@ -1283,7 +1290,7 @@ return function(mod, globalPane)
 
     for i, mon in ipairs(taken) do
       if page.global then
-        local index, why = session:put(self.game, intoBox(mon))
+        local index, why = session:put(self.game, intoBox(self, mon))
         if not index then
           self:say(session:refusalText(why))
           return false
@@ -1294,7 +1301,7 @@ return function(mod, globalPane)
       else
         local cell = freeCell(self.save, page.box)
         if not cell then putBack() return false end
-        boxPut(self.save, page.box, cell, intoBox(mon))
+        boxPut(self.save, page.box, cell, intoBox(self, mon))
       end
     end
 
@@ -1323,7 +1330,7 @@ return function(mod, globalPane)
     if refusal then return self:say(session:refusalText(refusal)) end
     local taken = boxTake(self.save, self.boxIndex, cell)
     if not taken then return end
-    local index, why = session:put(self.game, intoBox(taken))
+    local index, why = session:put(self.game, intoBox(self, taken))
     if not index then
       boxPut(self.save, self.boxIndex, cell, taken)
       return self:say(session:refusalText(why))
@@ -1397,7 +1404,7 @@ return function(mod, globalPane)
     -- `refusalFor` was asked one line ago and it is the same two questions
     -- `put` answers, full and writable -- and a fake heal on a path that
     -- cannot run is a worse thing to carry than a sentence about it.
-    local landed, why = session:put(self.game, intoBox(taken))
+    local landed, why = session:put(self.game, intoBox(self, taken))
     if not landed then
       local at = partyPut(self, row, taken)
       if at then mailInsertSlot(self.save, at) end

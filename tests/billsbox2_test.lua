@@ -57,8 +57,18 @@ function Boxes.box(save, index)
 end
 function Boxes.count(save, index) return #Boxes.box(save, index) end
 function Boxes.isFull(save, index) return Boxes.count(save, index) >= PER_BOX end
-function Boxes.name(save, index) return "BOX" .. index end
-function Boxes.enterBox(mon)
+-- The word in front of the number comes off the cartridge, and the engine
+-- raises without the data to find it in: opening the box on a save whose boxes
+-- had never been renamed stopped the game.
+function Boxes.name(save, index, data)
+  if not data then
+    error("ROM text SetDefaultBoxNames.Box is not in the cache", 2)
+  end
+  return "BOX" .. index
+end
+function Boxes.enterBox(mon, data)
+  -- the engine reads each move's PP out of it
+  if not data then error("a POKeMON was stored without the game's data", 2) end
   mon.status = nil
   mon.hp = mon.isEgg and 0 or (mon.maxHp or mon.hp)
   return mon

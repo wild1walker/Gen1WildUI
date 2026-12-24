@@ -658,7 +658,7 @@ return function(mod)
     if gen2 then
       local okBoxes, Gen2Boxes = pcall(require, "src.core.gen2.Boxes")
       if okBoxes and type(Gen2Boxes.enterBox) == "function" then
-        pcall(Gen2Boxes.enterBox, mon)
+        pcall(Gen2Boxes.enterBox, mon, game and game.data)
       end
       return
     end

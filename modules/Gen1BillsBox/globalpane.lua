@@ -156,7 +156,15 @@ return function(mod, GlobalBox)
     elseif here == 2 then
       out, reason = Convert.toGen2(mon, nil, data)
     else
-      out, reason = Convert.toGen1(mon, nil, data)
+      -- Convert asks the FAR dataset whether the species exists before it asks
+      -- this one, and refuses everything when there is no far dataset at all:
+      -- every POKeMON from Gold stayed in the box on Red.  It is in the box
+      -- because a Gen 2 game put it there, so that much is known without
+      -- mounting anything, and it is all Convert needs of it -- the stats it
+      -- would otherwise look up travel with the POKeMON.  Whether RED knows
+      -- the species is still this game's own dataset to say.
+      local far = { pokemon = { [mon.species or 0] = {} } }
+      out, reason = Convert.toGen1(mon, far, data)
     end
     if not out then return nil, tostring(reason or "not_a_mon") end
     out.gbId, out.gbSent, out.gbGen = nil, nil, nil

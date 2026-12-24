@@ -675,8 +675,13 @@ function Cutout2.new(context)
     --    alone: this one animates (`picAnimFrame`), and a cut is a still.
     local basePic = SummaryMenu.drawPicBlock
     if type(basePic) == "function" then
-      SummaryMenu.drawPicBlock = function(screen, image, colors, quad, size)
-        if not on() then return basePic(screen, image, colors, quad, size) end
+      -- `...` carries whatever else the engine hands it.  The last addition was
+      -- the flag that says a picture brings its own colours, and dropping it
+      -- repainted such a picture in the species' two.
+      SummaryMenu.drawPicBlock = function(screen, image, colors, quad, size, ...)
+        if not on() then
+          return basePic(screen, image, colors, quad, size, ...)
+        end
         local realRect = love.graphics.rectangle
         local dropped = false
         love.graphics.rectangle = function(mode, x, y, w, h, ...)
@@ -687,7 +692,7 @@ function Cutout2.new(context)
           end
           return realRect(mode, x, y, w, h, ...)
         end
-        local okDraw, err = pcall(basePic, screen, image, colors, quad, size)
+        local okDraw, err = pcall(basePic, screen, image, colors, quad, size, ...)
         love.graphics.rectangle = realRect
         if not okDraw then error(err, 0) end
         return err

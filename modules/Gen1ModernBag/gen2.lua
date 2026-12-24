@@ -329,10 +329,22 @@ function BagGen2.new(mod)
       if #rows >= 6 then return rows end
       local out = {}
       for i, id in ipairs(rows) do out[i] = id end
-      -- The label IS the id: `drawSubmenu` prints `SUBMENU_LABEL[id] or id`,
-      -- so a row named for what it does needs no entry in the cart's table.
+      -- The label IS the id.  An engine that looks its labels up on the
+      -- cartridge is answered by `submenuLabel` below; an older one prints
+      -- `SUBMENU_LABEL[id] or id` and needs nothing.
       out[#out + 1] = pinnedIndex()[itemId] and "UNPIN" or "PIN"
       return out
+    end
+
+    -- The engine reads the menu's words off the cartridge now and raises for a
+    -- row the cartridge has no word for, which PIN and UNPIN are: opening any
+    -- item's menu stopped the game.  So those two answer for themselves.
+    local baseLabel = PackMenu.submenuLabel
+    if type(baseLabel) == "function" then
+      PackMenu.submenuLabel = function(screen, id, ...)
+        if id == "PIN" or id == "UNPIN" then return id end
+        return baseLabel(screen, id, ...)
+      end
     end
 
     PackMenu.chooseSubmenu = function(screen, ...)

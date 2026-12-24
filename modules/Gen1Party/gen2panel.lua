@@ -211,7 +211,10 @@ return function(mod)
       if withRule then rule(nameY) end
 
       local hp = self:shownHpFor(i, mon)
-      local row = PartyMenu.rowFor(mon, hp, statuses)
+      -- The data goes with it: an egg's name and a fainted POKeMON's FNT are
+      -- read off the cartridge now, and the engine raises without it.
+      local row = PartyMenu.rowFor(mon, hp, statuses,
+                                   self.game and self.game.data)
       Chrome.print(
         G.truncate(row.name, withRule and L.NAME_GLYPHS or L.NAME_GLYPHS_WIDE),
         withRule and L.NAME_TX or L.NAME_TX_WIDE, nameY)
